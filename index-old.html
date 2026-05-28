@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS - Assistente Virtual por Voz</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="jarvis-mode">
+    <!-- Efeitos visuais futuristas -->
+    <div class="jarvis-grid"></div>
+    <div class="scanner-line"></div>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-microchip" style="color: #00d4ff; text-shadow: 0 0 10px rgba(0, 212, 255, 0.8);"></i>
+                    <span style="color: #e0f7ff;">J.A.R.V.I.S.</span>
+                </div>
+                <button class="new-chat-btn" onclick="app.newChat()">
+                    <i class="fas fa-plus"></i>
+                    Novo Chat
+                </button>
+            </div>
+            <div class="chat-history" id="chatHistory"></div>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Usuário</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="main-content">
+            <div class="chat-header">
+                <button class="menu-toggle" onclick="app.toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="chat-title" id="chatTitle">Novo Chat</div>
+                <div class="header-actions">
+                    <button class="icon-btn" onclick="app.clearChat()" title="Limpar conversa">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="messages-container" id="messagesContainer">
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-content">
+                        <div class="welcome-icon" style="position: relative;">
+                            <div class="jarvis-ring" style="width: 100px; height: 100px; top: -20px; left: -20px;"></div>
+                            <div class="jarvis-ring" style="width: 120px; height: 120px; top: -30px; left: -30px; animation-delay: 1s;"></div>
+                            <i class="fas fa-microchip" style="font-size: 60px; color: #00d4ff; text-shadow: 0 0 30px rgba(0, 212, 255, 0.8);"></i>
+                        </div>
+                        <h1 style="color: #e0f7ff; text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);">Sistema Online</h1>
+                        <p style="color: #88ccdd;">Assistente de voz ativo. Diga <strong style="color: #00ff88;">"Jarvis"</strong> para começar.</p>
+                        <div class="quick-actions">
+                            <button class="quick-btn" onclick="app.sendQuickMessage('Qual o clima em São Paulo?')" style="background: rgba(0, 212, 255, 0.1); border-color: rgba(0, 212, 255, 0.3);">
+                                <i class="fas fa-cloud-sun" style="color: #00d4ff;"></i>
+                                <span style="color: #e0f7ff;">Clima em São Paulo</span>
+                            </button>
+                            <button class="quick-btn" onclick="app.sendQuickMessage('Restaurantes italianos no Rio de Janeiro')" style="background: rgba(0, 212, 255, 0.1); border-color: rgba(0, 212, 255, 0.3);">
+                                <i class="fas fa-utensils" style="color: #00ff88;"></i>
+                                <span style="color: #e0f7ff;">Restaurantes no Rio</span>
+                            </button>
+                            <button class="quick-btn" onclick="app.sendQuickMessage('Que horas são?')" style="background: rgba(0, 212, 255, 0.1); border-color: rgba(0, 212, 255, 0.3);">
+                                <i class="fas fa-clock" style="color: #ffaa00;"></i>
+                                <span style="color: #e0f7ff;">Que horas são?</span>
+                            </button>
+                            <button class="quick-btn" onclick="app.sendQuickMessage('Abrir configurações')" style="background: rgba(0, 212, 255, 0.1); border-color: rgba(0, 212, 255, 0.3);">
+                                <i class="fas fa-cog" style="color: #ff6b6b;"></i>
+                                <span style="color: #e0f7ff;">Configurações</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-container">
+                    <textarea 
+                        id="messageInput" 
+                        placeholder="Digite sua mensagem..." 
+                        rows="1"
+                        onkeydown="app.handleKeyDown(event)"
+                        oninput="app.autoResize(this)"
+                    ></textarea>
+                    <button class="send-btn" onclick="app.sendMessage()" id="sendBtn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="input-footer">
+                    <span>Assistente Virtual pode cometer erros. Considere verificar informações importantes.</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <span>Pensando...</span>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="ai-brain.js"></script>
+    <script src="app.js"></script>
+    <script src="voice.js"></script>
+    <script src="push-to-talk.js"></script>
+</body>
+</html>

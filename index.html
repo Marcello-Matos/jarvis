@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            color: #00d4ff;
+        }
+        
+        /* Container principal do JARVIS */
+        .jarvis-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Anéis circulares */
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid #00d4ff;
+            box-shadow: 0 0 30px #00d4ff, inset 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+        
+        .ring-1 {
+            width: 100%;
+            height: 100%;
+            border-width: 3px;
+            animation: rotate 20s linear infinite;
+            border-color: #00d4ff;
+            border-style: solid;
+            border-right-color: transparent;
+            border-bottom-color: rgba(0, 212, 255, 0.3);
+        }
+        
+        .ring-2 {
+            width: 85%;
+            height: 85%;
+            animation: rotate-reverse 15s linear infinite;
+            border-width: 2px;
+            border-left-color: transparent;
+            border-top-color: rgba(0, 212, 255, 0.5);
+        }
+        
+        .ring-3 {
+            width: 70%;
+            height: 70%;
+            animation: rotate 10s linear infinite;
+            border-width: 2px;
+            border-style: dashed;
+            opacity: 0.6;
+        }
+        
+        .ring-4 {
+            width: 55%;
+            height: 55%;
+            animation: rotate-reverse 8s linear infinite;
+            border-width: 1px;
+            border-top-color: transparent;
+            border-bottom-color: transparent;
+        }
+        
+        .ring-5 {
+            width: 40%;
+            height: 40%;
+            animation: pulse-ring 2s ease-in-out infinite;
+            border-width: 2px;
+        }
+        
+        /* Texto central JARVIS */
+        .jarvis-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: #ffffff;
+            text-shadow: 
+                0 0 10px #00d4ff,
+                0 0 20px #00d4ff,
+                0 0 40px #00d4ff,
+                0 0 80px #00d4ff;
+            animation: glow 2s ease-in-out infinite alternate;
+            white-space: nowrap;
+        }
+        
+        /* Indicador de status (sutil) */
+        .status-indicator {
+            position: absolute;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: rgba(0, 212, 255, 0.6);
+            text-transform: uppercase;
+            white-space: nowrap;
+            text-align: center;
+        }
+        
+        .status-indicator.active {
+            color: #00ff88;
+            text-shadow: 0 0 10px #00ff88;
+        }
+        
+        .status-indicator.speaking {
+            color: #ffaa00;
+            text-shadow: 0 0 10px #ffaa00;
+        }
+        
+        .status-indicator.error {
+            color: #ff3333;
+            text-shadow: 0 0 10px #ff3333;
+        }
+        
+        /* Estados do JARVIS */
+        .jarvis-container.listening .ring-1 {
+            border-color: #00ff88;
+            box-shadow: 0 0 50px #00ff88;
+            animation: rotate 5s linear infinite, glow-green 1s ease-in-out infinite;
+        }
+        
+        .jarvis-container.listening .jarvis-text {
+            color: #00ff88;
+            text-shadow: 0 0 20px #00ff88, 0 0 40px #00ff88;
+        }
+        
+        .jarvis-container.speaking .ring-1,
+        .jarvis-container.speaking .ring-2,
+        .jarvis-container.speaking .ring-3 {
+            animation-duration: 2s !important;
+        }
+        
+        .jarvis-container.speaking .jarvis-text {
+            color: #ffaa00;
+            text-shadow: 0 0 20px #ffaa00, 0 0 40px #ffaa00;
+            animation: pulse-text 0.5s ease-in-out infinite;
+        }
+        
+        /* Animações */
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes rotate-reverse {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+        
+        @keyframes glow {
+            from {
+                text-shadow: 
+                    0 0 10px #00d4ff,
+                    0 0 20px #00d4ff,
+                    0 0 40px #00d4ff;
+            }
+            to {
+                text-shadow: 
+                    0 0 20px #00d4ff,
+                    0 0 40px #00d4ff,
+                    0 0 80px #00d4ff,
+                    0 0 120px #00d4ff;
+            }
+        }
+        
+        @keyframes glow-green {
+            0%, 100% { box-shadow: 0 0 30px #00ff88, inset 0 0 30px rgba(0, 255, 136, 0.3); }
+            50% { box-shadow: 0 0 80px #00ff88, inset 0 0 50px rgba(0, 255, 136, 0.5); }
+        }
+        
+        @keyframes pulse-ring {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.7; }
+        }
+        
+        @keyframes pulse-text {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+        
+        /* Transcrição visível */
+        .transcript {
+            position: fixed;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 80%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 20px;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            min-height: 30px;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+        }
+        
+        .response-text {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 85%;
+            text-align: center;
+            color: #00ff88;
+            font-size: 18px;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            min-height: 30px;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+            opacity: 0;
+            transition: opacity 0.5s;
+            padding: 12px 24px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            line-height: 1.5;
+        }
+        
+        .response-text.show {
+            opacity: 1;
+        }
+        
+        /* Botão voltar (canto) */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+        
+        .back-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+        
+        /* Hexágonos decorativos no fundo */
+        .bg-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        /* Painel de Configuracao WhatsApp */
+        .whatsapp-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 340px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            z-index: 200;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);
+            font-family: 'Orbitron', sans-serif;
+            transform: translateX(380px);
+            transition: transform 0.4s ease;
+        }
+
+        .whatsapp-panel.open {
+            transform: translateX(0);
+        }
+
+        .whatsapp-panel h3 {
+            font-size: 14px;
+            letter-spacing: 3px;
+            color: #00ff88;
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .whatsapp-panel .panel-section {
+            margin-bottom: 18px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .whatsapp-panel .panel-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .whatsapp-panel label {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: rgba(0, 212, 255, 0.7);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .whatsapp-panel input {
+            width: 100%;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #00d4ff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .whatsapp-panel input:focus {
+            border-color: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .whatsapp-panel input::placeholder {
+            color: rgba(0, 212, 255, 0.3);
+        }
+
+        .whatsapp-panel .btn {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid;
+            border-radius: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .whatsapp-panel .btn-primary {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+
+        .whatsapp-panel .btn-primary:hover {
+            background: rgba(0, 255, 136, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .whatsapp-panel .btn-secondary {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+
+        .whatsapp-panel .btn-secondary:hover {
+            background: rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .whatsapp-panel .btn-danger {
+            background: rgba(255, 51, 51, 0.1);
+            border-color: #ff3333;
+            color: #ff3333;
+        }
+
+        .whatsapp-panel .btn-danger:hover {
+            background: rgba(255, 51, 51, 0.2);
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.3);
+        }
+
+        .whatsapp-panel .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .status-badge.connected {
+            background: rgba(0, 255, 136, 0.15);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .status-badge.disconnected {
+            background: rgba(255, 51, 51, 0.15);
+            color: #ff3333;
+            border: 1px solid rgba(255, 51, 51, 0.3);
+        }
+
+        .status-badge.awaiting {
+            background: rgba(255, 170, 0, 0.15);
+            color: #ffaa00;
+            border: 1px solid rgba(255, 170, 0, 0.3);
+        }
+
+        .whatsapp-panel .qr-container {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .whatsapp-panel .qr-container img {
+            max-width: 200px;
+            border-radius: 4px;
+        }
+
+        .whatsapp-panel .qr-container p {
+            font-size: 10px;
+            color: rgba(0, 212, 255, 0.6);
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+
+        .whatsapp-panel .examples-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .whatsapp-panel .examples-list li {
+            font-size: 10px;
+            color: rgba(0, 212, 255, 0.7);
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.05);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .whatsapp-panel .examples-list li:hover {
+            color: #00ff88;
+        }
+
+        .whatsapp-panel .examples-list li i {
+            margin-right: 6px;
+            font-size: 9px;
+        }
+
+        .whatsapp-panel .info-text {
+            font-size: 9px;
+            color: rgba(0, 212, 255, 0.4);
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* Botao flutuante WhatsApp */
+        .whatsapp-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 50%;
+            color: #00ff88;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 201;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .whatsapp-toggle:hover {
+            background: rgba(0, 255, 136, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+            transform: scale(1.1);
+        }
+
+        .whatsapp-toggle.active {
+            background: rgba(255, 51, 51, 0.1);
+            border-color: rgba(255, 51, 51, 0.3);
+            color: #ff3333;
+        }
+
+        /* Scrollbar personalizada */
+        .whatsapp-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .whatsapp-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .whatsapp-panel::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.2);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="jarvis-mode">
+    <div class="jarvis-grid"></div>
+    <div class="scanner-line"></div>
+    
+    <button class="back-btn" onclick="window.location.href='index.html'">◄ MENU</button>
+    
+    <!-- Botao flutuante WhatsApp -->
+    <button class="whatsapp-toggle" id="whatsappToggle" onclick="toggleWhatsAppPanel()" title="WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </button>
+    
+    <!-- Painel de Configuracao WhatsApp -->
+    <div class="whatsapp-panel" id="whatsappPanel">
+        <h3><i class="fab fa-whatsapp"></i> WHATSAPP</h3>
+        
+        <div class="panel-section">
+            <label>Status</label>
+            <div style="text-align:center; margin-bottom:10px;">
+                <span class="status-badge disconnected" id="waStatusBadge">Desconectado</span>
+            </div>
+            <div id="waQrCode" class="qr-container" style="display:none;">
+                <img id="waQrImg" src="" alt="QR Code">
+                <p>Escaneie com o WhatsApp</p>
+            </div>
+        </div>
+        
+        <div class="panel-section">
+            <label>URL da Evolution API</label>
+            <input type="text" id="waBaseUrl" placeholder="https://sua-api.com">
+            
+            <label>API Key</label>
+            <input type="password" id="waApiKey" placeholder="Sua chave API">
+            
+            <label>Nome da Instancia</label>
+            <input type="text" id="waInstance" placeholder="jarvis" value="jarvis">
+            
+            <button class="btn btn-secondary" onclick="saveWhatsAppConfig()">Salvar Configuracao</button>
+        </div>
+        
+        <div class="panel-section">
+            <label>Numero Padrao (destino)</label>
+            <input type="text" id="waDefaultPhone" placeholder="5511999999999">
+            <button class="btn btn-secondary" onclick="saveDefaultPhone()">Salvar Numero</button>
+        </div>
+        
+        <div class="panel-section">
+            <button class="btn btn-primary" onclick="connectWhatsApp()">Conectar / QR Code</button>
+            <button class="btn btn-secondary" onclick="checkWhatsAppStatus()">Verificar Status</button>
+            <button class="btn btn-danger" onclick="disconnectWhatsApp()">Desconectar</button>
+        </div>
+        
+        <div class="panel-section">
+            <label>Exemplos de Uso</label>
+            <ul class="examples-list">
+                <li onclick="exampleWeatherAlert()">
+                    <i class="fas fa-cloud-sun"></i> Alerta de Clima
+                </li>
+                <li onclick="exampleReminder()">
+                    <i class="fas fa-bell"></i> Enviar Lembrete
+                </li>
+                <li onclick="exampleCustomMessage()">
+                    <i class="fas fa-paper-plane"></i> Mensagem Personalizada
+                </li>
+                <li onclick="exampleScheduledReminder()">
+                    <i class="fas fa-clock"></i> Lembrete Agendado (10s)
+                </li>
+            </ul>
+        </div>
+        
+        <div class="panel-section">
+            <p class="info-text">
+                Configure a Evolution API para enviar mensagens via WhatsApp.
+                <br>O numero padrao sera usado nos exemplos.
+            </p>
+        </div>
+    </div>
+    
+    <div class="response-text" id="responseText"></div>
+    
+    <div class="jarvis-container" id="jarvisContainer">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="ring ring-4"></div>
+        <div class="ring ring-5"></div>
+        
+        <div class="jarvis-text">J.A.R.V.I.S</div>
+        
+        <div class="status-indicator" id="statusIndicator">INICIANDO...</div>
+    </div>
+    
+    <div class="transcript" id="transcript"></div>
+    
+    <script src="config.js?v=6"></script>
+    <script src="ai-brain.js?v=6"></script>
+    <script src="whatsapp.js?v=1"></script>
+    <script>
+        // Partículas flutuantes no fundo
+        (function() {
+            const canvas = document.createElement('canvas');
+            canvas.style.position = 'fixed';
+            canvas.style.top = '0';
+            canvas.style.left = '0';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.pointerEvents = 'none';
+            canvas.style.zIndex = '1';
+            document.body.appendChild(canvas);
+            
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+            
+            class Particle {
+                constructor() {
+                    this.reset();
+                }
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = (Math.random() - 0.5) * 0.5;
+                    this.speedY = (Math.random() - 0.5) * 0.5;
+                    this.opacity = Math.random() * 0.5 + 0.2;
+                    this.color = Math.random() > 0.5 ? '#00d4ff' : '#00ff88';
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                        this.reset();
+                    }
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = this.opacity;
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+            }
+            
+            for (let i = 0; i < 100; i++) {
+                particles.push(new Particle());
+            }
+            
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        })();
+    </script>
+    <script>
+        // ============================================
+        // WHATSAPP PANEL
+        // ============================================
+        
+        function toggleWhatsAppPanel() {
+            const panel = document.getElementById('whatsappPanel');
+            const toggle = document.getElementById('whatsappToggle');
+            panel.classList.toggle('open');
+            toggle.classList.toggle('active');
+        }
+        
+        function saveWhatsAppConfig() {
+            const baseUrl = document.getElementById('waBaseUrl').value.trim();
+            const apiKey = document.getElementById('waApiKey').value.trim();
+            const instance = document.getElementById('waInstance').value.trim() || 'jarvis';
+            
+            if (!baseUrl || !apiKey) {
+                alert('Preencha URL e API Key');
+                return;
+            }
+            
+            whatsapp.setConfig(baseUrl, apiKey, instance);
+            alert('Configuracao salva!');
+            checkWhatsAppStatus();
+        }
+        
+        function saveDefaultPhone() {
+            const phone = document.getElementById('waDefaultPhone').value.trim();
+            if (!phone) {
+                alert('Informe um numero de telefone');
+                return;
+            }
+            whatsapp.setDefaultRecipient(phone);
+            alert('Numero padrao salvo: ' + phone);
+        }
+        
+        async function connectWhatsApp() {
+            if (!whatsapp.hasConfig()) {
+                alert('Configure a Evolution API primeiro');
+                return;
+            }
+            
+            showResponse('Conectando ao WhatsApp...');
+            try {
+                const result = await whatsapp.connect();
+                if (result.qrcode) {
+                    document.getElementById('waQrImg').src = result.qrcode;
+                    document.getElementById('waQrCode').style.display = 'block';
+                    updateStatusBadge('awaiting');
+                    showResponse('Escaneie o QR Code com seu WhatsApp');
+                } else if (result.status === 'connected') {
+                    document.getElementById('waQrCode').style.display = 'none';
+                    updateStatusBadge('connected');
+                    showResponse('WhatsApp conectado!');
+                } else {
+                    showResponse('Status: ' + result.status);
+                }
+            } catch (error) {
+                showResponse('Erro: ' + error.message);
+            }
+        }
+        
+        async function checkWhatsAppStatus() {
+            if (!whatsapp.hasConfig()) {
+                updateStatusBadge('disconnected');
+                return;
+            }
+            
+            try {
+                const result = await whatsapp.checkStatus();
+                if (result.connected) {
+                    updateStatusBadge('connected');
+                    document.getElementById('waQrCode').style.display = 'none';
+                } else if (result.status === 'awaiting_qr') {
+                    updateStatusBadge('awaiting');
+                } else {
+                    updateStatusBadge('disconnected');
+                }
+                showResponse('Status WhatsApp: ' + result.status);
+            } catch (error) {
+                updateStatusBadge('disconnected');
+            }
+        }
+        
+        async function disconnectWhatsApp() {
+            try {
+                await whatsapp.disconnect();
+                updateStatusBadge('disconnected');
+                document.getElementById('waQrCode').style.display = 'none';
+                showResponse('WhatsApp desconectado');
+            } catch (error) {
+                showResponse('Erro ao desconectar: ' + error.message);
+            }
+        }
+        
+        function updateStatusBadge(state) {
+            const badge = document.getElementById('waStatusBadge');
+            badge.className = 'status-badge ' + state;
+            if (state === 'connected') badge.textContent = 'Conectado';
+            else if (state === 'awaiting') badge.textContent = 'Aguardando QR';
+            else badge.textContent = 'Desconectado';
+        }
+        
+        // ==================== EXEMPLOS DE USO ====================
+        
+        async function exampleWeatherAlert() {
+            if (!whatsapp.hasConfig()) {
+                alert('Configure o WhatsApp primeiro');
+                return;
+            }
+            
+            const city = prompt('Qual cidade?', 'Sao Paulo');
+            if (!city) return;
+            
+            showResponse('Buscando clima e enviando alerta...');
+            
+            try {
+                let weatherData;
+                if (window.aiBrain) {
+                    weatherData = await window.aiBrain.getWeather(city);
+                }
+                
+                if (!weatherData) {
+                    weatherData = {
+                        city: city,
+                        temp: '28',
+                        description: 'ensolarado',
+                        feels_like: '30',
+                        humidity: '65'
+                    };
+                }
+                
+                await whatsapp.sendWeatherAlert(city, weatherData);
+                showResponse('Alerta de clima enviado para ' + city);
+            } catch (error) {
+                showResponse('Erro: ' + error.message);
+            }
+        }
+        
+        async function exampleReminder() {
+            if (!whatsapp.hasConfig()) {
+                alert('Configure o WhatsApp primeiro');
+                return;
+            }
+            
+            const title = prompt('Titulo do lembrete:', 'Reuniao importante');
+            if (!title) return;
+            const desc = prompt('Descricao:', 'As 15h com a equipe');
+            
+            try {
+                await whatsapp.sendReminder(title, desc);
+                showResponse('Lembrete enviado!');
+            } catch (error) {
+                showResponse('Erro: ' + error.message);
+            }
+        }
+        
+        async function exampleCustomMessage() {
+            if (!whatsapp.hasConfig()) {
+                alert('Configure o WhatsApp primeiro');
+                return;
+            }
+            
+            const phone = prompt('Numero (com DDD):', whatsapp.defaultRecipient || '');
+            if (!phone) return;
+            const msg = prompt('Mensagem:', 'Ola! Esta e uma mensagem do JARVIS.');
+            if (!msg) return;
+            
+            try {
+                await whatsapp.sendText(phone, msg);
+                showResponse('Mensagem enviada!');
+            } catch (error) {
+                showResponse('Erro: ' + error.message);
+            }
+        }
+        
+        async function exampleScheduledReminder() {
+            if (!whatsapp.hasConfig()) {
+                alert('Configure o WhatsApp primeiro');
+                return;
+            }
+            
+            const title = prompt('Titulo do lembrete:', 'Beber agua');
+            if (!title) return;
+            
+            showResponse('Lembrete agendado para 10 segundos...');
+            
+            try {
+                await whatsapp.scheduleReminder(10000, title, 'Lembrete automatico do JARVIS');
+                showResponse('Lembrete enviado!');
+            } catch (error) {
+                showResponse('Erro: ' + error.message);
+            }
+        }
+        
+        // Carregar configuracoes salvas ao iniciar
+        window.addEventListener('load', () => {
+            const savedUrl = localStorage.getItem('evolution_base_url');
+            const savedKey = localStorage.getItem('evolution_api_key');
+            const savedInstance = localStorage.getItem('evolution_instance');
+            const savedPhone = localStorage.getItem('whatsapp_default_recipient');
+            
+            if (savedUrl) document.getElementById('waBaseUrl').value = savedUrl;
+            if (savedKey) document.getElementById('waApiKey').value = savedKey;
+            if (savedInstance) document.getElementById('waInstance').value = savedInstance;
+            if (savedPhone) document.getElementById('waDefaultPhone').value = savedPhone;
+            
+            // Verificar status silenciosamente
+            setTimeout(() => {
+                if (whatsapp.hasConfig()) checkWhatsAppStatus();
+            }, 2000);
+        });
+    </script>
+    <script>
+        // ============================================
+        // SISTEMA DE VOZ CONTINUO
+        // ============================================
+        
+        const jarvis = document.getElementById('jarvisContainer');
+        const status = document.getElementById('statusIndicator');
+        const transcript = document.getElementById('transcript');
+        const responseText = document.getElementById('responseText');
+        
+        let recognition = null;
+        let isSpeaking = false;
+        let shouldRestart = true;
+        let restartTimeout = null;
+        
+        function setStatus(text, state = '') {
+            status.textContent = text;
+            status.className = 'status-indicator ' + state;
+            jarvis.className = 'jarvis-container ' + state;
+        }
+        
+        function showTranscript(text) {
+            transcript.textContent = text;
+        }
+        
+        function showResponse(text) {
+            responseText.textContent = text;
+            responseText.classList.add('show');
+            setTimeout(() => {
+                responseText.classList.remove('show');
+            }, 8000);
+        }
+        
+        // ==================== SPEECH RECOGNITION ====================
+        
+        function initRecognition() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                setStatus('Navegador não suportado', 'error');
+                return null;
+            }
+            
+            const rec = new SR();
+            rec.continuous = true;
+            rec.interimResults = true;
+            rec.lang = 'pt-BR';
+            rec.maxAlternatives = 1;
+            
+            rec.onstart = () => {
+                console.log('🎙️ Ouvindo...');
+                setStatus('OUVINDO', 'active');
+            };
+            
+            rec.onresult = async (event) => {
+                if (isSpeaking) return; // Ignorar enquanto JARVIS fala
+                
+                const lastResult = event.results[event.results.length - 1];
+                const text = lastResult[0].transcript.trim();
+                const isFinal = lastResult.isFinal;
+                
+                if (isFinal && text.length > 1) {
+                    console.log('✅ Você disse:', text);
+                    showTranscript('"' + text + '"');
+                    
+                    // Parar reconhecimento enquanto processa
+                    shouldRestart = false;
+                    try { rec.stop(); } catch(e) {}
+                    
+                    // Processar comando
+                    await processCommand(text);
+                    
+                    // Reiniciar após resposta
+                    shouldRestart = true;
+                    setTimeout(() => restartRecognition(), 500);
+                } else if (text.length > 0) {
+                    showTranscript(text + '...');
+                }
+            };
+            
+            rec.onerror = (event) => {
+                console.error('❌ Erro:', event.error);
+                
+                if (event.error === 'not-allowed') {
+                    setStatus('PERMITA O MICROFONE', 'error');
+                    shouldRestart = false;
+                    alert('Permita o acesso ao microfone! Clique no 🔒 ao lado da URL.');
+                } else if (event.error === 'no-speech') {
+                    // Silêncio normal - apenas continuar
+                    console.log('Silêncio detectado, continuando...');
+                } else {
+                    setStatus('ERRO: ' + event.error, 'error');
+                }
+            };
+            
+            rec.onend = () => {
+                console.log('⏹️ Reconhecimento encerrado');
+                if (shouldRestart && !isSpeaking) {
+                    clearTimeout(restartTimeout);
+                    restartTimeout = setTimeout(() => restartRecognition(), 300);
+                }
+            };
+            
+            return rec;
+        }
+        
+        function restartRecognition() {
+            if (!recognition || isSpeaking) return;
+            
+            try {
+                recognition.start();
+                console.log('🔄 Reconhecimento reiniciado');
+            } catch (e) {
+                // Já está rodando
+                if (e.name !== 'InvalidStateError') {
+                    console.error('Erro ao reiniciar:', e);
+                }
+            }
+        }
+        
+        // ==================== PROCESSAR COMANDO ====================
+        
+        async function processCommand(text) {
+            setStatus('PROCESSANDO', '');
+            
+            console.log('🧠 AI disponível?', window.aiBrain?.hasAI(), 'Provider:', window.aiBrain?.provider);
+            
+            let response = '';
+            
+            try {
+                // Tentar clima com API real primeiro (se configurada)
+                const climaMatch = text.toLowerCase().match(/clima|tempo|temperatura/);
+                const cityMatch = text.match(/(?:em|de|para|do|da|no|na)\s+([a-záàâãéèêíïóôõöúçñ\s]+?)(?:\?|$|\s+hoje|\s+agora)/i);
+                
+                if (climaMatch && cityMatch && window.aiBrain) {
+                    const city = cityMatch[1].trim();
+                    const weather = await window.aiBrain.getWeather(city);
+                    
+                    if (weather) {
+                        response = `Em ${weather.city}, está ${weather.temp} graus, ${weather.description}. Sensação térmica de ${weather.feels_like} graus.`;
+                    }
+                }
+                
+                // Se ainda não tem resposta, usar IA (Gemini/OpenAI/etc)
+                if (!response && window.aiBrain && window.aiBrain.hasAI()) {
+                    console.log('🤖 Usando IA para responder...');
+                    response = await window.aiBrain.chat(text);
+                }
+                
+                // Fallback offline
+                if (!response) {
+                    response = window.aiBrain 
+                        ? window.aiBrain.getOfflineResponse(text) 
+                        : 'Sistema indisponível no momento.';
+                }
+                
+            } catch (err) {
+                console.error('❌ Erro:', err);
+                response = 'Desculpe, tive um problema ao processar. Pode repetir?';
+            }
+            
+            console.log('💬 Resposta:', response);
+            await speak(response);
+        }
+        
+        // ==================== TEXT TO SPEECH ====================
+        
+        function speak(text) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis) {
+                    resolve();
+                    return;
+                }
+                
+                window.speechSynthesis.cancel();
+                showResponse(text);
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                // Tentar voz em português
+                const voices = window.speechSynthesis.getVoices();
+                const ptVoice = voices.find(v => v.lang.startsWith('pt'));
+                if (ptVoice) utterance.voice = ptVoice;
+                
+                utterance.onstart = () => {
+                    isSpeaking = true;
+                    setStatus('FALANDO', 'speaking');
+                };
+                
+                utterance.onend = () => {
+                    isSpeaking = false;
+                    setStatus('OUVINDO', 'active');
+                    resolve();
+                };
+                
+                utterance.onerror = () => {
+                    isSpeaking = false;
+                    resolve();
+                };
+                
+                window.speechSynthesis.speak(utterance);
+            });
+        }
+        
+        // ==================== INICIALIZAÇÃO ====================
+        
+        async function init() {
+            setStatus('SOLICITANDO MICROFONE...', '');
+            
+            try {
+                // Pedir permissão
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                stream.getTracks().forEach(t => t.stop());
+                
+                setStatus('MICROFONE OK', 'active');
+                console.log('🔑 Gemini configurado?', Boolean(window.CONFIG?.GEMINI_API_KEY || CONFIG?.GEMINI_API_KEY));
+                console.log('🧠 AI Brain:', window.aiBrain?.provider, window.aiBrain?.hasAI?.());
+                
+                // Saudação inicial
+                setTimeout(async () => {
+                    await speak('Sistema JARVIS online. Como posso ajudá-lo?');
+                    
+                    // Iniciar reconhecimento
+                    recognition = initRecognition();
+                    if (recognition) {
+                        recognition.start();
+                    }
+                }, 1000);
+                
+            } catch (err) {
+                console.error('Erro ao acessar microfone:', err);
+                setStatus('PERMITA O MICROFONE', 'error');
+                alert('🎤 Permita o acesso ao microfone!\n\nClique no 🔒 ao lado da URL e mude para "Permitir".');
+            }
+        }
+        
+        // Inicializar quando a página carregar
+        window.addEventListener('load', () => {
+            // Carregar vozes
+            window.speechSynthesis.getVoices();
+            
+            // Iniciar após pequeno delay
+            setTimeout(init, 500);
+        });
+        
+        // Limpar ao sair
+        window.addEventListener('beforeunload', () => {
+            shouldRestart = false;
+            if (recognition) {
+                try { recognition.stop(); } catch(e) {}
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            color: #00d4ff;
+        }
+        
+        /* Container principal do JARVIS */
+        .jarvis-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Anéis circulares */
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid #00d4ff;
+            box-shadow: 0 0 30px #00d4ff, inset 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+        
+        .ring-1 {
+            width: 100%;
+            height: 100%;
+            border-width: 3px;
+            animation: rotate 20s linear infinite;
+            border-color: #00d4ff;
+            border-style: solid;
+            border-right-color: transparent;
+            border-bottom-color: rgba(0, 212, 255, 0.3);
+        }
+        
+        .ring-2 {
+            width: 85%;
+            height: 85%;
+            animation: rotate-reverse 15s linear infinite;
+            border-width: 2px;
+            border-left-color: transparent;
+            border-top-color: rgba(0, 212, 255, 0.5);
+        }
+        
+        .ring-3 {
+            width: 70%;
+            height: 70%;
+            animation: rotate 10s linear infinite;
+            border-width: 2px;
+            border-style: dashed;
+            opacity: 0.6;
+        }
+        
+        .ring-4 {
+            width: 55%;
+            height: 55%;
+            animation: rotate-reverse 8s linear infinite;
+            border-width: 1px;
+            border-top-color: transparent;
+            border-bottom-color: transparent;
+        }
+        
+        .ring-5 {
+            width: 40%;
+            height: 40%;
+            animation: pulse-ring 2s ease-in-out infinite;
+            border-width: 2px;
+        }
+        
+        /* Texto central JARVIS */
+        .jarvis-text {
+            position: relative;
+            z-index: 10;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: #ffffff;
+            text-shadow: 
+                0 0 10px #00d4ff,
+                0 0 20px #00d4ff,
+                0 0 40px #00d4ff,
+                0 0 80px #00d4ff;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        /* Marcadores ao redor (segmentos) */
+        .segments {
+            position: absolute;
+            width: 95%;
+            height: 95%;
+            border-radius: 50%;
+            animation: rotate 30s linear infinite;
+        }
+        
+        .segment {
+            position: absolute;
+            width: 4px;
+            height: 15px;
+            background: #00d4ff;
+            box-shadow: 0 0 10px #00d4ff;
+            top: 50%;
+            left: 50%;
+            transform-origin: 2px 230px;
+        }
+        
+        /* Indicador de status (sutil) */
+        .status-indicator {
+            position: absolute;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: rgba(0, 212, 255, 0.6);
+            text-transform: uppercase;
+            white-space: nowrap;
+            text-align: center;
+        }
+        
+        .status-indicator.active {
+            color: #00ff88;
+            text-shadow: 0 0 10px #00ff88;
+        }
+        
+        .status-indicator.speaking {
+            color: #ffaa00;
+            text-shadow: 0 0 10px #ffaa00;
+        }
+        
+        .status-indicator.error {
+            color: #ff3333;
+            text-shadow: 0 0 10px #ff3333;
+        }
+        
+        /* Estados do JARVIS */
+        .jarvis-container.listening .ring-1 {
+            border-color: #00ff88;
+            box-shadow: 0 0 50px #00ff88;
+            animation: rotate 5s linear infinite, glow-green 1s ease-in-out infinite;
+        }
+        
+        .jarvis-container.listening .jarvis-text {
+            color: #00ff88;
+            text-shadow: 0 0 20px #00ff88, 0 0 40px #00ff88;
+        }
+        
+        .jarvis-container.speaking .ring-1,
+        .jarvis-container.speaking .ring-2,
+        .jarvis-container.speaking .ring-3 {
+            animation-duration: 2s !important;
+        }
+        
+        .jarvis-container.speaking .jarvis-text {
+            color: #ffaa00;
+            text-shadow: 0 0 20px #ffaa00, 0 0 40px #ffaa00;
+            animation: pulse-text 0.5s ease-in-out infinite;
+        }
+        
+        /* Animações */
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes rotate-reverse {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+        
+        @keyframes glow {
+            from {
+                text-shadow: 
+                    0 0 10px #00d4ff,
+                    0 0 20px #00d4ff,
+                    0 0 40px #00d4ff;
+            }
+            to {
+                text-shadow: 
+                    0 0 20px #00d4ff,
+                    0 0 40px #00d4ff,
+                    0 0 80px #00d4ff,
+                    0 0 120px #00d4ff;
+            }
+        }
+        
+        @keyframes glow-green {
+            0%, 100% { box-shadow: 0 0 30px #00ff88, inset 0 0 30px rgba(0, 255, 136, 0.3); }
+            50% { box-shadow: 0 0 80px #00ff88, inset 0 0 50px rgba(0, 255, 136, 0.5); }
+        }
+        
+        @keyframes pulse-ring {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.7; }
+        }
+        
+        @keyframes pulse-text {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Transcrição visível */
+        .transcript {
+            position: fixed;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 80%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 18px;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            min-height: 30px;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        
+        .response-text {
+            position: fixed;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 80%;
+            text-align: center;
+            color: #00ff88;
+            font-size: 16px;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            min-height: 30px;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        
+        .response-text.show {
+            opacity: 1;
+        }
+        
+        /* Botão voltar (canto) */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+        
+        .back-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+        
+        /* Hexágonos decorativos no fundo */
+        .bg-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 50%);
+            z-index: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effect"></div>
+    
+    <button class="back-btn" onclick="window.location.href='index.html'">◄ MENU</button>
+    
+    <div class="response-text" id="responseText"></div>
+    
+    <div class="jarvis-container" id="jarvisContainer">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="ring ring-4"></div>
+        <div class="ring ring-5"></div>
+        
+        <div class="segments" id="segments"></div>
+        
+        <div class="jarvis-text">J.A.R.V.I.S</div>
+        
+        <div class="status-indicator" id="statusIndicator">INICIANDO...</div>
+    </div>
+    
+    <div class="transcript" id="transcript"></div>
+    
+    <script src="config.js"></script>
+    <script src="ai-brain.js"></script>
+    <script>
+        // Criar segmentos decorativos ao redor do círculo
+        const segmentsContainer = document.getElementById('segments');
+        for (let i = 0; i < 60; i++) {
+            const seg = document.createElement('div');
+            seg.className = 'segment';
+            seg.style.transform = `rotate(${i * 6}deg) translateY(-230px)`;
+            if (i % 5 !== 0) {
+                seg.style.opacity = '0.3';
+                seg.style.height = '8px';
+            }
+            segmentsContainer.appendChild(seg);
+        }
+        
+        // ============================================
+        // SISTEMA DE VOZ CONTÍNUO
+        // ============================================
+        
+        const jarvis = document.getElementById('jarvisContainer');
+        const status = document.getElementById('statusIndicator');
+        const transcript = document.getElementById('transcript');
+        const responseText = document.getElementById('responseText');
+        
+        let recognition = null;
+        let isSpeaking = false;
+        let shouldRestart = true;
+        let restartTimeout = null;
+        
+        function setStatus(text, state = '') {
+            status.textContent = text;
+            status.className = 'status-indicator ' + state;
+            jarvis.className = 'jarvis-container ' + state;
+        }
+        
+        function showTranscript(text) {
+            transcript.textContent = text;
+        }
+        
+        function showResponse(text) {
+            responseText.textContent = text;
+            responseText.classList.add('show');
+            setTimeout(() => {
+                responseText.classList.remove('show');
+            }, 8000);
+        }
+        
+        // ==================== SPEECH RECOGNITION ====================
+        
+        function initRecognition() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                setStatus('Navegador não suportado', 'error');
+                return null;
+            }
+            
+            const rec = new SR();
+            rec.continuous = true;
+            rec.interimResults = true;
+            rec.lang = 'pt-BR';
+            rec.maxAlternatives = 1;
+            
+            rec.onstart = () => {
+                console.log('🎙️ Ouvindo...');
+                setStatus('OUVINDO', 'active');
+            };
+            
+            rec.onresult = async (event) => {
+                if (isSpeaking) return; // Ignorar enquanto JARVIS fala
+                
+                const lastResult = event.results[event.results.length - 1];
+                const text = lastResult[0].transcript.trim();
+                const isFinal = lastResult.isFinal;
+                
+                if (isFinal && text.length > 1) {
+                    console.log('✅ Você disse:', text);
+                    showTranscript('"' + text + '"');
+                    
+                    // Parar reconhecimento enquanto processa
+                    shouldRestart = false;
+                    try { rec.stop(); } catch(e) {}
+                    
+                    // Processar comando
+                    await processCommand(text);
+                    
+                    // Reiniciar após resposta
+                    shouldRestart = true;
+                    setTimeout(() => restartRecognition(), 500);
+                } else if (text.length > 0) {
+                    showTranscript(text + '...');
+                }
+            };
+            
+            rec.onerror = (event) => {
+                console.error('❌ Erro:', event.error);
+                
+                if (event.error === 'not-allowed') {
+                    setStatus('PERMITA O MICROFONE', 'error');
+                    shouldRestart = false;
+                    alert('Permita o acesso ao microfone! Clique no 🔒 ao lado da URL.');
+                } else if (event.error === 'no-speech') {
+                    // Silêncio normal - apenas continuar
+                    console.log('Silêncio detectado, continuando...');
+                } else {
+                    setStatus('ERRO: ' + event.error, 'error');
+                }
+            };
+            
+            rec.onend = () => {
+                console.log('⏹️ Reconhecimento encerrado');
+                if (shouldRestart && !isSpeaking) {
+                    clearTimeout(restartTimeout);
+                    restartTimeout = setTimeout(() => restartRecognition(), 300);
+                }
+            };
+            
+            return rec;
+        }
+        
+        function restartRecognition() {
+            if (!recognition || isSpeaking) return;
+            
+            try {
+                recognition.start();
+                console.log('🔄 Reconhecimento reiniciado');
+            } catch (e) {
+                // Já está rodando
+                if (e.name !== 'InvalidStateError') {
+                    console.error('Erro ao reiniciar:', e);
+                }
+            }
+        }
+        
+        // ==================== PROCESSAR COMANDO ====================
+        
+        async function processCommand(text) {
+            setStatus('PROCESSANDO', '');
+            
+            let response = '';
+            
+            try {
+                // Verificar clima primeiro
+                const climaMatch = text.toLowerCase().match(/clima|tempo|temperatura/);
+                const cityMatch = text.match(/(?:em|de|para|do|da|no|na)\s+([a-záàâãéèêíïóôõöúçñ\s]+?)(?:\?|$|\s+hoje|\s+agora)/i);
+                
+                if (climaMatch && cityMatch && window.aiBrain) {
+                    const city = cityMatch[1].trim();
+                    const weather = await window.aiBrain.getWeather(city);
+                    
+                    if (weather) {
+                        response = `Em ${weather.city}, está ${weather.temp} graus, ${weather.description}. Sensação térmica de ${weather.feels_like} graus.`;
+                    } else if (window.aiBrain.hasAI()) {
+                        response = await window.aiBrain.chat(text);
+                    } else {
+                        response = 'Para informações de clima atualizadas, preciso de uma chave da OpenWeatherMap.';
+                    }
+                }
+                // Usar IA
+                else if (window.aiBrain && window.aiBrain.hasAI()) {
+                    response = await window.aiBrain.chat(text);
+                }
+                // Offline
+                else {
+                    response = window.aiBrain ? window.aiBrain.getOfflineResponse(text) : 'Configure uma chave de API para conversas completas.';
+                }
+            } catch (err) {
+                console.error('Erro:', err);
+                response = 'Desculpe, tive um problema. Pode repetir?';
+            }
+            
+            // Falar resposta
+            await speak(response);
+        }
+        
+        // ==================== TEXT TO SPEECH ====================
+        
+        function speak(text) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis) {
+                    resolve();
+                    return;
+                }
+                
+                window.speechSynthesis.cancel();
+                showResponse(text);
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                // Tentar voz em português
+                const voices = window.speechSynthesis.getVoices();
+                const ptVoice = voices.find(v => v.lang.startsWith('pt'));
+                if (ptVoice) utterance.voice = ptVoice;
+                
+                utterance.onstart = () => {
+                    isSpeaking = true;
+                    setStatus('FALANDO', 'speaking');
+                };
+                
+                utterance.onend = () => {
+                    isSpeaking = false;
+                    setStatus('OUVINDO', 'active');
+                    resolve();
+                };
+                
+                utterance.onerror = () => {
+                    isSpeaking = false;
+                    resolve();
+                };
+                
+                window.speechSynthesis.speak(utterance);
+            });
+        }
+        
+        // ==================== INICIALIZAÇÃO ====================
+        
+        async function init() {
+            setStatus('SOLICITANDO MICROFONE...', '');
+            
+            try {
+                // Pedir permissão
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                stream.getTracks().forEach(t => t.stop());
+                
+                setStatus('MICROFONE OK', 'active');
+                
+                // Saudação inicial
+                setTimeout(async () => {
+                    await speak('Sistema JARVIS online. Como posso ajudá-lo?');
+                    
+                    // Iniciar reconhecimento
+                    recognition = initRecognition();
+                    if (recognition) {
+                        recognition.start();
+                    }
+                }, 1000);
+                
+            } catch (err) {
+                console.error('Erro ao acessar microfone:', err);
+                setStatus('PERMITA O MICROFONE', 'error');
+                alert('🎤 Permita o acesso ao microfone!\n\nClique no 🔒 ao lado da URL e mude para "Permitir".');
+            }
+        }
+        
+        // Inicializar quando a página carregar
+        window.addEventListener('load', () => {
+            // Carregar vozes
+            window.speechSynthesis.getVoices();
+            
+            // Iniciar após pequeno delay
+            setTimeout(init, 500);
+        });
+        
+        // Limpar ao sair
+        window.addEventListener('beforeunload', () => {
+            shouldRestart = false;
+            if (recognition) {
+                try { recognition.stop(); } catch(e) {}
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+        });
+    </script>
+</body>
+</html>
