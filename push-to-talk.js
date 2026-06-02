@@ -205,58 +205,65 @@
         }
     }
     
-    async function processCommand(command) {
+    function processCommand(command) {
         console.log('⚙️ [PTT] Processando:', command);
-        updateStatus('🤔 Pensando...', '#ffaa00');
         
-        // Adicionar mensagem do usuário ao chat
-        if (typeof app !== 'undefined' && app.appendMessage) {
-            try { app.appendMessage('user', command); } catch(e) {}
-        }
-        
+        const lowerCmd = command.toLowerCase();
         let response = '';
         
-        try {
-            // Verificar se é pergunta sobre clima (precisa de chave OpenWeatherMap)
-            const climaMatch = command.toLowerCase().match(/clima|tempo|temperatura/);
-            const cityMatch = command.match(/(?:em|de|para|do|da)\s+([a-záàâãéèêíïóôõöúçñ\s]+?)(?:\?|$|\s+hoje|\s+agora)/i);
-            
-            if (climaMatch && cityMatch && window.aiBrain) {
-                const city = cityMatch[1].trim();
-                const weather = await window.aiBrain.getWeather(city);
-                
-                if (weather) {
-                    response = `Em ${weather.city}, está ${weather.temp} graus, ${weather.description}. Sensação térmica de ${weather.feels_like} graus, com umidade de ${weather.humidity}%.`;
-                } else {
-                    // Sem API de clima, usar IA para responder
-                    if (window.aiBrain && window.aiBrain.hasAI()) {
-                        response = await window.aiBrain.chat(command);
-                    } else {
-                        response = `Não consigo verificar o clima de ${city} agora. Para isso, preciso de uma chave da API OpenWeatherMap configurada.`;
-                    }
+        // Comandos especiais
+        if (lowerCmd.match(/horas?|horário/)) {
+            const now = new Date();
+            response = `Agora são ${now.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}.`;
+        } else if (lowerCmd.match(/dia|data|hoje/)) {
+            const now = new Date();
+            response = `Hoje é ${now.toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric', month: 'long'})}.`;
+        } else if (lowerCmd.match(/^(oi|olá|ola|opa|e ai|eai)/)) {
+            response = 'Olá! Como posso ajudar você?';
+        } else if (lowerCmd.match(/bom dia/)) {
+            response = 'Bom dia! Como posso ser útil?';
+        } else if (lowerCmd.match(/boa tarde/)) {
+            response = 'Boa tarde! Em que posso ajudar?';
+        } else if (lowerCmd.match(/boa noite/)) {
+            response = 'Boa noite! Como posso ajudar?';
+        } else if (lowerCmd.match(/tudo bem|como vai|como você está/)) {
+            response = 'Estou ótimo, obrigado! E você?';
+        } else if (lowerCmd.match(/quem (é|e) você|seu nome/)) {
+            response = 'Sou JARVIS, seu assistente virtual pessoal!';
+        } else if (lowerCmd.match(/obrigad|valeu|thanks/)) {
+            response = 'De nada! Sempre às ordens.';
+        } else if (lowerCmd.match(/tchau|até logo|adeus/)) {
+            response = 'Até logo! Estou aqui quando precisar.';
+        } else if (lowerCmd.match(/me ouve|está me ouvindo|consegue me ouvir/)) {
+            response = 'Sim! Estou ouvindo você perfeitamente! Pode me fazer qualquer pergunta.';
+        } else if (lowerCmd.match(/teste/)) {
+            response = 'Teste recebido com sucesso! Sistema funcionando perfeitamente.';
+        } else {
+            // Tentar usar API se disponível, senão resposta genérica
+            if (typeof app !== 'undefined' && app.sendMessage) {
+                const input = document.getElementById('messageInput');
+                if (input) {
+                    input.value = command;
+                    app.sendMessage();
+                    response = ''; // Resposta virá da API
                 }
             }
-            // Usar IA para tudo mais
-            else if (window.aiBrain && window.aiBrain.hasAI()) {
-                response = await window.aiBrain.chat(command);
+            
+            if (!response) {
+                response = `Você disse: ${command}. Posso ajudar com hora, data, ou conversar com você!`;
             }
-            // Fallback offline
-            else {
-                response = window.aiBrain ? window.aiBrain.getOfflineResponse(command) : 'Configure uma chave de API para conversas completas.';
+        }
+        
+        if (response) {
+            // Adicionar mensagem ao chat se app existe
+            if (typeof app !== 'undefined' && app.appendMessage) {
+                try {
+                    app.appendMessage('user', command);
+                    app.appendMessage('assistant', response);
+                } catch(e) { console.error(e); }
             }
             
-        } catch (err) {
-            console.error('❌ Erro no processamento:', err);
-            response = 'Desculpe, tive um problema ao processar. Pode repetir?';
-        }
-        
-        // Adicionar resposta ao chat
-        if (response && typeof app !== 'undefined' && app.appendMessage) {
-            try { app.appendMessage('assistant', response); } catch(e) {}
-        }
-        
-        // Falar a resposta
-        if (response) {
+            // Falar a resposta
             speak(response);
             updateStatus('🗣️ Respondendo...', '#00d4ff');
         }

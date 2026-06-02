@@ -7,7 +7,7 @@ class AIBrain {
     constructor() {
         this.conversationHistory = [];
         this.provider = this.detectProvider();
-        this.userName = 'Senhor';
+        this.honorific = 'senhor';
         
         console.log('🧠 AI Brain inicializado. Provider:', this.provider);
     }
@@ -34,10 +34,31 @@ class AIBrain {
     async chat(userMessage) {
         this.provider = this.detectProvider();
         
+        // Detectar gênero e ajustar tratamento
+        this.honorific = 'senhor';
+        if (window.genderDetector) {
+            this.honorific = window.genderDetector.getHonorific();
+        }
+        
+        // Adicionar contexto de tempo atual (Brasília)
+        const now = new Date();
+        const timeBrasilia = new Intl.DateTimeFormat('pt-BR', {
+            timeZone: 'America/Sao_Paulo',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        }).format(now);
+        
+        const messageWithContext = `[CONTEXTO: Data e hora atual em Brasília: ${timeBrasilia}]\n\n${userMessage}`;
+        
         // Adicionar ao histórico
         this.conversationHistory.push({
             role: 'user',
-            content: userMessage
+            content: messageWithContext
         });
         
         // Limitar histórico (últimas 10 mensagens)
@@ -87,10 +108,15 @@ class AIBrain {
         // Construir histórico no formato Gemini
         const contents = [];
         
-        // System prompt como primeira mensagem
+        // System prompt como primeira mensagem (com tratamento ajustado por gênero)
+        let systemPrompt = CONFIG.SYSTEM_PROMPT;
+        if (this.honorific === 'senhora') {
+            systemPrompt = systemPrompt.replace(/senhor/gi, 'senhora');
+        }
+        
         contents.push({
             role: 'user',
-            parts: [{ text: CONFIG.SYSTEM_PROMPT }]
+            parts: [{ text: systemPrompt }]
         });
         contents.push({
             role: 'model',
@@ -158,8 +184,14 @@ class AIBrain {
     // ==================== OPENAI ====================
     
     async chatOpenAI(userMessage) {
+        // Ajustar tratamento por gênero
+        let systemPrompt = CONFIG.SYSTEM_PROMPT;
+        if (this.honorific === 'senhora') {
+            systemPrompt = systemPrompt.replace(/senhor/gi, 'senhora');
+        }
+        
         const messages = [
-            { role: 'system', content: CONFIG.SYSTEM_PROMPT },
+            { role: 'system', content: systemPrompt },
             ...this.conversationHistory.slice(-10)
         ];
         
@@ -186,8 +218,14 @@ class AIBrain {
     // ==================== GROQ ====================
     
     async chatGroq(userMessage) {
+        // Ajustar tratamento por gênero
+        let systemPrompt = CONFIG.SYSTEM_PROMPT;
+        if (this.honorific === 'senhora') {
+            systemPrompt = systemPrompt.replace(/senhor/gi, 'senhora');
+        }
+        
         const messages = [
-            { role: 'system', content: CONFIG.SYSTEM_PROMPT },
+            { role: 'system', content: systemPrompt },
             ...this.conversationHistory.slice(-10)
         ];
         
@@ -247,11 +285,24 @@ class AIBrain {
         
         if (lowerCmd.match(/horas?|horário/)) {
             const now = new Date();
-            return `Agora são ${now.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}.`;
+            const time = new Intl.DateTimeFormat('pt-BR', {
+                timeZone: 'America/Sao_Paulo',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }).format(now);
+            return `Agora são ${time}.`;
         }
         if (lowerCmd.match(/dia|data|hoje/)) {
             const now = new Date();
-            return `Hoje é ${now.toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric', month: 'long'})}.`;
+            const date = new Intl.DateTimeFormat('pt-BR', {
+                timeZone: 'America/Sao_Paulo',
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            }).format(now);
+            return `Hoje é ${date}.`;
         }
         if (lowerCmd.match(/^(oi|olá|ola|opa|e ai|eai)/)) {
             return 'Olá! Como posso ajudar você, senhor?';

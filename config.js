@@ -7,7 +7,7 @@ const CONFIG = {
     // GOOGLE GEMINI API (RECOMENDADO - GRÁTIS!)
     // Pegue sua chave em: https://aistudio.google.com/app/apikey
     // ============================================
-    GEMINI_API_KEY: 'AIzaSyBtVR4x7ntc93g6KejUNjx081f4tYTdRtE', // ⬅️ Sua chave Gemini
+    GEMINI_API_KEY: 'AQ.Ab8RN6Ia8W3o6iGy1BNY2FjP7jFq5nqGrx6GpXyBBOqzvmWKrg', // ⬅️ Sua chave Gemini
     GEMINI_MODEL: 'gemini-2.0-flash',
     GEMINI_BASE_URL: 'https://generativelanguage.googleapis.com/v1beta',
     
@@ -30,7 +30,12 @@ const CONFIG = {
     TEMPERATURE: 0.8,
     
     // Personalidade do JARVIS
-    SYSTEM_PROMPT: `Você é JARVIS, um assistente virtual pessoal extremamente inteligente, prestativo e amigável, inspirado no JARVIS do Iron Man. 
+    SYSTEM_PROMPT: `Você é JARVIS, um assistente virtual pessoal extremamente inteligente, prestativo e amigável, inspirado no JARVIS do Iron Man.
+
+LOCALIZAÇÃO E HORÁRIO:
+- O usuário está no Brasil, fuso horário de Brasília (UTC-3, America/Sao_Paulo)
+- SEMPRE use o horário local de Brasília para responder sobre hora e data
+- Nunca use UTC ou outro fuso horário
 
 CARACTERÍSTICAS:
 - Converse de forma natural, calorosa e humana em português brasileiro
